@@ -1,0 +1,73 @@
+CREATE DATABASE IF NOT EXISTS domotique_app;
+USE domotique_app;
+
+CREATE TABLE IF NOT EXISTS utilisateurs (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    ImgProfil VARCHAR(255),
+    Nom VARCHAR(50) NOT NULL,
+    Prenom VARCHAR(50) NOT NULL,
+    Email VARCHAR(100) UNIQUE NOT NULL,
+    username VARCHAR(50) UNIQUE NOT NULL,
+    MotDePasse VARCHAR(255) NOT NULL,
+    Role ENUM('admin', 'utilisateur') NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS pieces (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nom VARCHAR(50) NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS appareils (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nom VARCHAR(50) NOT NULL,
+    piece_id INT,
+    type VARCHAR(30) DEFAULT 'autre',
+    mqtt_topic VARCHAR(100) DEFAULT '',
+    etat TINYINT DEFAULT 0,
+    FOREIGN KEY (piece_id) REFERENCES pieces(id) ON DELETE SET NULL
+);
+
+CREATE TABLE IF NOT EXISTS utilisateur_appareils (
+    utilisateur_id INT,
+    appareil_id INT,
+    PRIMARY KEY (utilisateur_id, appareil_id),
+    FOREIGN KEY (utilisateur_id) REFERENCES utilisateurs(id) ON DELETE CASCADE,
+    FOREIGN KEY (appareil_id) REFERENCES appareils(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS roles (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    role_name VARCHAR(50) NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS permissions (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    permission_name VARCHAR(50) NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS role_permissions (
+    role_id INT,
+    permission_id INT,
+    PRIMARY KEY (role_id, permission_id),
+    FOREIGN KEY (role_id) REFERENCES roles(id) ON DELETE CASCADE,
+    FOREIGN KEY (permission_id) REFERENCES permissions(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS utilisateur_roles (
+    utilisateur_id INT,
+    role_id INT,
+    PRIMARY KEY (utilisateur_id, role_id),
+    FOREIGN KEY (utilisateur_id) REFERENCES utilisateurs(id) ON DELETE CASCADE,
+    FOREIGN KEY (role_id) REFERENCES roles(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS images (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    file_path VARCHAR(255) NOT NULL,
+    utilisateur_id INT,
+    FOREIGN KEY (utilisateur_id) REFERENCES utilisateurs(id) ON DELETE SET NULL
+);
+
+ALTER TABLE appareils ADD COLUMN IF NOT EXISTS type VARCHAR(30) DEFAULT 'autre';
+ALTER TABLE appareils ADD COLUMN IF NOT EXISTS mqtt_topic VARCHAR(100) DEFAULT '';
+ALTER TABLE appareils ADD COLUMN IF NOT EXISTS etat TINYINT DEFAULT 0;
